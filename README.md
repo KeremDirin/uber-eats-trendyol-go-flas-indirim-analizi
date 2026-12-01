@@ -11,7 +11,7 @@
 
 ## Yöntem notu
 
-Bu analiz üç tür bilgiye dayanıyor. Her cümlenin hangi türden geldiği etiketle belirtilmiştir:
+Her cümlenin hangi tür bilgiye dayandığı etiketle belirtilmiştir:
 
 | Etiket | Anlamı |
 |---|---|
