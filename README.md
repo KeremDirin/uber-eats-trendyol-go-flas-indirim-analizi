@@ -27,6 +27,20 @@ Her cümlenin hangi tür bilgiye dayandığı etiketle belirtilmiştir:
 
 Analiz adımları: SQL sorguları `sql/` klasöründe (DuckDB, her sorguda Türkçe açıklama), grafikler `notebooks/analiz.ipynb` içinde.
 
+## Nasıl yapıldı
+
+Bu projede yapay zekâ kullandım; iş bölümü şöyle:
+
+| Bana ait | Claude ile yapıldı |
+|---|---|
+| Problemin tespiti ve uygulama gözlemleri | Uygun veri setinin bulunması |
+| Persona, funnel ve drop-off noktası | SQL sorguları ve Python kodu |
+| Çözüm önerileri ve sponsorlu restoran fikri | Grafikler |
+| RICE / MoSCoW kararları ve roadmap sırası | Prototip kodu |
+| User story, acceptance criteria, A/B test tasarımı | README düzeni ve kamuya açık bilgilerin kaynaklarıyla doğrulanması |
+
+PM kavramlarını bir Claude sohbetinde Trendyol Go örneği üzerinden çalışırken bu analizi yazdım. Veri bulgularının altındaki **[Yorum]** cümleleri, o sohbetteki görüşlerimden bulgulara bağlandı. Commit'lerde Claude'un ortak yazar olarak görünmesi bu yüzden.
+
 ---
 
 ## 1. Ürün tanımı
