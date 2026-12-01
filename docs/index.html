@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaş İndirim Arama</title>
+<meta name="description" content="Flaş indirim ekranına arama özelliği eklenmiş konsept prototip. Kurgusal veri.">
+<style>
+  :root {
+    --bg: #eef0ee;
+    --phone: #ffffff;
+    --ink: #151816;
+    --ink-2: #5b625d;
+    --ink-3: #8a918c;
+    --line: #e3e6e3;
+    --accent: #0f766e;
+    --accent-soft: #e2f2ef;
+    --badge: #b42318;
+    --badge-soft: #fdecea;
+    --warn-bg: #fff6e0;
+    --warn-ink: #7a4b00;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+  }
+  .disclaimer {
+    max-width: 420px;
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 16px;
+  }
+  .disclaimer strong { color: var(--ink); }
+  .disclaimer code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    background: var(--phone);
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,.06);
+  }
+
+  /* Üst bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--phone);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 14px 12px;
+  }
+  .topbar-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+  .title-block { flex: 1; min-width: 0; }
+  .title-block h1 { font-size: 18px; margin: 0; }
+  .timer { font-size: 13px; color: var(--badge); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; flex: none;
+  }
+  .icon-btn:hover { background: var(--accent-soft); }
+  .icon-btn:focus-visible, .search-input:focus-visible, .cancel-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .search-row { display: none; align-items: center; gap: 8px; }
+  .searching .search-row { display: flex; }
+  .searching .title-row { display: none; }
+  .search-box {
+    flex: 1; display: flex; align-items: center; gap: 8px;
+    background: #f4f6f4; border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 10px; height: 40px;
+  }
+  .search-box svg { color: var(--ink-3); flex: none; }
+  .search-input {
+    flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink);
+    height: 100%; outline: none;
+  }
+  .cancel-btn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; padding: 6px 4px; }
+
+  .list { padding: 6px 14px 16px; }
+  .section-title { font-size: 13px; color: var(--ink-2); margin: 12px 0 4px; font-weight: 600; }
+  .count { font-size: 13px; color: var(--ink-3); margin: 10px 0 2px; }
+
+  .card { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .card:last-child { border-bottom: 0; }
+  .logo {
+    width: 54px; height: 54px; border-radius: 12px; flex: none;
+    display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff;
+  }
+  .card-body { flex: 1; min-width: 0; }
+  .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { flex: none; background: var(--badge-soft); color: var(--badge); font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .meta { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+  .tags { color: var(--ink-3); font-size: 12.5px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .empty {
+    background: var(--warn-bg); color: var(--warn-ink);
+    border-radius: 12px; padding: 12px 14px; margin: 12px 0 4px;
+    display: flex; gap: 10px; align-items: flex-start; font-size: 14px;
+  }
+  .empty svg { flex: none; margin-top: 1px; }
+
+  footer { max-width: 420px; width: 100%; font-size: 12px; color: var(--ink-3); margin-top: 14px; text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="disclaimer" role="note">
+  <strong>Konsept prototip, Trendyol ile bağlantısı yoktur.</strong>
+  Restoranlar ve indirimler kurgusaldır. Flaş İndirim ekranına arama özelliği eklenmiş hâli gösterir.
+  Sağ üstteki büyüteçle deneyin: <code>lahmcn</code>, <code>borger</code>, <code>antep</code>, <code>sushi</code>
+</div>
+
+<main class="phone" id="phone">
+  <header class="topbar">
+    <div class="topbar-row title-row">
+      <div class="title-block">
+        <h1>Flaş İndirim</h1>
+        <div class="timer" aria-live="off">Bitmesine <span id="timer">15:00</span></div>
+      </div>
+      <button class="icon-btn" id="openSearch" aria-label="Flaş indirimlerde ara">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+    </div>
+    <div class="topbar-row search-row">
+      <label class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr-only">Restoran veya yemek türü ara</span>
+        <input class="search-input" id="q" type="search" inputmode="search" autocomplete="off"
+               placeholder="Restoran veya yemek türü ara">
+      </label>
+      <button class="cancel-btn" id="closeSearch">Vazgeç</button>
+    </div>
+  </header>
+
+  <section class="list" id="list" aria-live="polite"></section>
+</main>
+
+<footer>Konsept prototip · Kurgusal veri · Trendyol ile bağlantısı yoktur</footer>
+
+<script>
+// ---------------------------------------------------------------
+// Kurgusal veri: o an aktif flaş indirimdeki restoranlar.
+// "populerlik" sadece boş sonuç ekranındaki öneriler için kullanılır.
+// ---------------------------------------------------------------
+const RESTORANLAR = [
+  { ad: "Napoli Taş Fırın",        turler: ["Pizza", "İtalyan"],      yemekler: ["margherita", "karışık pizza", "sucuklu pizza"], indirim: 40, puan: 4.5, sure: "25-35", populerlik: 96, renk: "#c2410c" },
+  { ad: "Ege Mezecisi",            turler: ["Meze", "Balık"],         yemekler: ["humus", "atom", "kalamar", "balık ekmek"],   indirim: 20, puan: 4.4, sure: "35-45", populerlik: 41, renk: "#0369a1" },
+  { ad: "Avlu Ocakbaşı",           turler: ["Kebap", "Izgara"],       yemekler: ["adana kebap", "urfa kebap", "lahmacun", "ayran"], indirim: 30, puan: 4.6, sure: "30-40", populerlik: 92, renk: "#b91c1c" },
+  { ad: "Mahalle Burger Atölyesi", turler: ["Burger"],                yemekler: ["cheeseburger", "tavuk burger", "patates kızartması"], indirim: 35, puan: 4.3, sure: "20-30", populerlik: 88, renk: "#a16207" },
+  { ad: "Köşe Mantı",              turler: ["Ev Yemekleri"],          yemekler: ["mantı", "gözleme", "içli köfte"],            indirim: 30, puan: 4.7, sure: "30-40", populerlik: 63, renk: "#7c3aed" },
+  { ad: "Çıtır Tavuk Evi",         turler: ["Tavuk"],                 yemekler: ["çıtır tavuk", "tavuk kanat", "patates kızartması"], indirim: 30, puan: 4.2, sure: "20-30", populerlik: 79, renk: "#ca8a04" },
+  { ad: "Yeşil Kase",              turler: ["Salata", "Sağlıklı"],    yemekler: ["sezar salata", "kinoa kase", "ızgara tavuk"], indirim: 20, puan: 4.5, sure: "20-30", populerlik: 37, renk: "#15803d" },
+  { ad: "Fırın Kapısı",            turler: ["Pide", "Lahmacun"],      yemekler: ["kıymalı pide", "kaşarlı pide", "lahmacun"], indirim: 25, puan: 4.4, sure: "25-35", populerlik: 84, renk: "#9a3412" },
+  { ad: "Tatlı Durak",             turler: ["Tatlı"],                 yemekler: ["künefe", "sütlaç", "baklava"],               indirim: 25, puan: 4.8, sure: "25-35", populerlik: 58, renk: "#be185d" },
+  { ad: "Uzakdoğu Wok",            turler: ["Asya Mutfağı"],          yemekler: ["noodle", "tavuklu wok", "bahar rulosu"],     indirim: 35, puan: 4.1, sure: "35-45", populerlik: 46, renk: "#dc2626" },
+  { ad: "Ustanın Yeri",            turler: ["Döner"],                 yemekler: ["et döner", "tavuk döner", "iskender"],       indirim: 30, puan: 4.5, sure: "20-30", populerlik: 90, renk: "#92400e" },
+  { ad: "Boğaz Kahvaltı",          turler: ["Kahvaltı"],              yemekler: ["serpme kahvaltı", "menemen", "tost"],        indirim: 20, puan: 4.6, sure: "30-40", populerlik: 44, renk: "#0e7490" },
+  { ad: "Dürümcü Kardeşler",       turler: ["Dürüm", "Kebap"],        yemekler: ["tavuk dürüm", "et dürüm", "lahmacun"],       indirim: 25, puan: 4.3, sure: "20-30", populerlik: 81, renk: "#b45309" },
+  { ad: "Smash Garaj",             turler: ["Burger"],                yemekler: ["smash burger", "double burger", "soğan halkası"], indirim: 20, puan: 4.6, sure: "25-35", populerlik: 73, renk: "#374151" },
+  { ad: "Karadeniz Pidecisi",      turler: ["Pide"],                  yemekler: ["karadeniz pide", "kuymak", "hamsi"],          indirim: 25, puan: 4.4, sure: "30-40", populerlik: 52, renk: "#1d4ed8" },
+  { ad: "Antep Sofrası",           turler: ["Kebap", "Lahmacun"],     yemekler: ["ali nazik", "beyti", "lahmacun", "fıstıklı baklava"], indirim: 35, puan: 4.7, sure: "35-45", populerlik: 87, renk: "#991b1b" },
+  { ad: "Çorba Ocağı",             turler: ["Çorba"],                 yemekler: ["mercimek çorbası", "ezogelin", "işkembe"],   indirim: 15, puan: 4.3, sure: "15-25", populerlik: 35, renk: "#a16207" },
+  { ad: "La Pasta Bianca",         turler: ["Makarna", "İtalyan"],    yemekler: ["penne arrabbiata", "fettuccine alfredo", "lazanya"], indirim: 30, puan: 4.2, sure: "30-40", populerlik: 49, renk: "#4d7c0f" },
+  { ad: "Kumpir Durağı",           turler: ["Kumpir", "Waffle"],      yemekler: ["kumpir", "waffle"],                          indirim: 25, puan: 4.0, sure: "25-35", populerlik: 31, renk: "#c2410c" },
+  { ad: "Meksika Sokağı",          turler: ["Meksika Mutfağı"],       yemekler: ["taco", "burrito", "quesadilla"],             indirim: 30, puan: 4.2, sure: "30-40", populerlik: 39, renk: "#047857" },
+  { ad: "Börekçi Nine",            turler: ["Börek", "Kahvaltı"],     yemekler: ["su böreği", "kol böreği", "poğaça"],         indirim: 20, puan: 4.5, sure: "20-30", populerlik: 55, renk: "#6d28d9" },
+  { ad: "Kasap Köfte",             turler: ["Köfte"],                 yemekler: ["ızgara köfte", "köfte ekmek", "piyaz"],      indirim: 30, puan: 4.4, sure: "20-30", populerlik: 76, renk: "#7f1d1d" },
+];
+
+// ---------------------------------------------------------------
+// Yazım toleransı (fuzzy search)
+// ---------------------------------------------------------------
+
+// Türkçe karakterleri sadeleştir: "Lahmacun" = "lahmacun", "döner" = "doner"
+function sadelestir(metin) {
+  return metin
+    .toLocaleLowerCase("tr")
+    .replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
+    .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// İki kelime arasındaki harf farkı sayısı (Levenshtein mesafesi)
+function mesafe(a, b) {
+  const satir = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let onceki = satir[0];
+    satir[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const gecici = satir[j];
+      satir[j] = Math.min(
+        satir[j] + 1,                                   // silme
+        satir[j - 1] + 1,                               // ekleme
+        onceki + (a[i - 1] === b[j - 1] ? 0 : 1)        // değiştirme
+      );
+      onceki = gecici;
+    }
+  }
+  return satir[b.length];
+}
+
+// Kelime uzunluğuna göre kaç harf hatasına izin verilir
+function izinliHata(uzunluk) {
+  if (uzunluk < 4) return 0;
+  if (uzunluk < 6) return 1;
+  return 2;
+}
+
+// Aranan kelime ile aday kelime ne kadar uzak? 0 = birebir/içinde geçiyor, Infinity = eşleşmiyor
+function kelimeSkoru(aranan, aday) {
+  if (aday.includes(aranan)) return 0;                                   // tam ya da yazarken eşleşme
+  const izin = izinliHata(aranan.length);
+  if (izin === 0) return Infinity;
+  const tam = mesafe(aranan, aday);                                       // "lahmcn" → "lahmacun"
+  const bas = mesafe(aranan, aday.slice(0, aranan.length + 1));         // yazarken hata: "lahmc" → "lahma..."
+  const enIyi = Math.min(tam, bas);
+  return enIyi <= izin ? enIyi : Infinity;
+}
+
+// Her restoran için aranabilir kelimeler: restoran adı + yemek türleri + yemekler
+const INDEKS = RESTORANLAR.map(r => ({
+  restoran: r,
+  kelimeler: [...new Set(sadelestir([r.ad, ...r.turler, ...r.yemekler].join(" ")).split(" "))]
+}));
+
+// Sorgudaki her kelime restoranın kelimelerinden biriyle eşleşmeli.
+// En yakın eşleşmeler gösterilir: "borger" yazınca "burger" (1 harf fark) gelir,
+// 2 harf farkla eşleşen "börek" gelmez.
+function ara(sorgu) {
+  const arananlar = sadelestir(sorgu).split(" ").filter(Boolean);
+  if (arananlar.length === 0) return RESTORANLAR;
+  const skorlu = INDEKS.map(({ restoran, kelimeler }) => ({
+    restoran,
+    skor: arananlar.reduce((top, a) => top + Math.min(...kelimeler.map(k => kelimeSkoru(a, k))), 0)
+  })).filter(x => x.skor !== Infinity);
+  const enIyiSkor = Math.min(...skorlu.map(x => x.skor));
+  return skorlu.filter(x => x.skor === enIyiSkor).map(x => x.restoran);
+}
+
+// ---------------------------------------------------------------
+// Ekrana çizme
+// ---------------------------------------------------------------
+const liste = document.getElementById("list");
+const girdi = document.getElementById("q");
+const telefon = document.getElementById("phone");
+
+function kacis(m) {
+  return m.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function kart(r) {
+  const basHarf = r.ad.split(" ").slice(0, 2).map(k => k[0]).join("");
+  return `
+    <article class="card">
+      <div class="logo" style="background:${r.renk}" aria-hidden="true">${kacis(basHarf)}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="name">${kacis(r.ad)}</span>
+          <span class="badge">%${r.indirim} flaş</span>
+        </div>
+        <div class="meta">★ ${r.puan.toFixed(1)} · ${r.sure} dk · ${kacis(r.turler.join(", "))}</div>
+        <div class="tags">${kacis(r.yemekler.join(" · "))}</div>
+      </div>
+    </article>`;
+}
+
+function ciz() {
+  const sorgu = telefon.classList.contains("searching") ? girdi.value : "";
+  const sonuc = ara(sorgu);
+
+  if (!sorgu.trim()) {
+    liste.innerHTML = `<div class="count">${RESTORANLAR.length} restoran flaş indirimde</div>` +
+                      RESTORANLAR.map(kart).join("");
+    return;
+  }
+
+  if (sonuc.length > 0) {
+    liste.innerHTML = `<div class="count">${sonuc.length} sonuç</div>` + sonuc.map(kart).join("");
+    return;
+  }
+
+  // Boş sonuç durumu (empty state): boş sayfa yerine uyarı + popüler restoranlar
+  const populer = [...RESTORANLAR].sort((a, b) => b.populerlik - a.populerlik).slice(0, 5);
+  liste.innerHTML = `
+    <div class="empty" role="status">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <span>Aradığınız kriterde aktif bir flaş indirim bulamadık</span>
+    </div>
+    <h2 class="section-title">Sizin İçin Seçtiğimiz Popüler Restoranlar</h2>
+    ${populer.map(kart).join("")}`;
+}
+
+// Sağ üstteki ikona basınca arama çubuğu açılır ve klavye otomatik gelir
+document.getElementById("openSearch").addEventListener("click", () => {
+  telefon.classList.add("searching");
+  girdi.value = "";
+  girdi.focus();
+  ciz();
+});
+
+document.getElementById("closeSearch").addEventListener("click", () => {
+  telefon.classList.remove("searching");
+  girdi.value = "";
+  ciz();
+  document.getElementById("openSearch").focus();
+});
+
+girdi.addEventListener("input", ciz);
+girdi.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("closeSearch").click(); });
+
+// 15 dakikalık geri sayım (sadece bağlam için, bitince başa döner)
+let kalan = 15 * 60;
+setInterval(() => {
+  kalan = kalan > 0 ? kalan - 1 : 15 * 60;
+  const dk = String(Math.floor(kalan / 60)).padStart(2, "0");
+  const sn = String(kalan % 60).padStart(2, "0");
+  document.getElementById("timer").textContent = `${dk}:${sn}`;
+}, 1000);
+
+ciz();
+</script>
+</body>
+</html>
