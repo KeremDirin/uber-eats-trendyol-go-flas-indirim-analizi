@@ -79,7 +79,14 @@
 
   .search-row { display: none; align-items: center; gap: 8px; }
   .searching .search-row { display: flex; }
-  .searching .title-row { display: none; }
+  .searching .title-row, .searching .tiers, .searching .tiers-note { display: none; }
+  .tiers { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .tiers li { background: var(--accent-soft); border-radius: 10px; padding: 6px 4px; text-align: center; display: flex; flex-direction: column; }
+  .tiers span { font-size: 11.5px; color: var(--ink-2); }
+  .tiers strong { font-size: 14px; color: var(--accent); }
+  .tiers-note { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); }
+  .nowrap { white-space: nowrap; }
+  .sponsor { flex: none; color: var(--ink-3); font-size: 11.5px; border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; }
   .search-box {
     flex: 1; display: flex; align-items: center; gap: 8px;
     background: #f4f6f4; border: 1px solid var(--line); border-radius: 12px;
@@ -105,7 +112,6 @@
   .card-body { flex: 1; min-width: 0; }
   .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badge { flex: none; background: var(--badge-soft); color: var(--badge); font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
   .meta { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
   .tags { color: var(--ink-3); font-size: 12.5px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -133,7 +139,7 @@
     <div class="topbar-row title-row">
       <div class="title-block">
         <h1>Flaş İndirim</h1>
-        <div class="timer" aria-live="off">Bitmesine <span id="timer">15:00</span></div>
+        <div class="timer" aria-live="off"><span id="timer">15:00</span> içinde bu restoranlardan sipariş ver</div>
       </div>
       <button class="icon-btn" id="openSearch" aria-label="Flaş indirimlerde ara">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -148,6 +154,13 @@
       </label>
       <button class="cancel-btn" id="closeSearch">Vazgeç</button>
     </div>
+    <ul class="tiers" aria-label="Sepet tutarına göre indirim kademeleri">
+      <li><span>275 TL+</span><strong>70 TL</strong></li>
+      <li><span>350 TL+</span><strong>100 TL</strong></li>
+      <li><span>450 TL+</span><strong>150 TL</strong></li>
+      <li><span>550 TL+</span><strong>200 TL</strong></li>
+    </ul>
+    <p class="tiers-note">İndirim, sepet tutarına göre bu listedeki tüm restoranlarda geçerli.</p>
   </header>
 
   <section class="list" id="list" aria-live="polite"></section>
@@ -161,28 +174,28 @@
 // "populerlik" sadece boş sonuç ekranındaki öneriler için kullanılır.
 // ---------------------------------------------------------------
 const RESTORANLAR = [
-  { ad: "Napoli Taş Fırın",        turler: ["Pizza", "İtalyan"],      yemekler: ["margherita", "karışık pizza", "sucuklu pizza"], indirim: 40, puan: 4.5, sure: "25-35", populerlik: 96, renk: "#c2410c" },
-  { ad: "Ege Mezecisi",            turler: ["Meze", "Balık"],         yemekler: ["humus", "atom", "kalamar", "balık ekmek"],   indirim: 20, puan: 4.4, sure: "35-45", populerlik: 41, renk: "#0369a1" },
-  { ad: "Avlu Ocakbaşı",           turler: ["Kebap", "Izgara"],       yemekler: ["adana kebap", "urfa kebap", "lahmacun", "ayran"], indirim: 30, puan: 4.6, sure: "30-40", populerlik: 92, renk: "#b91c1c" },
-  { ad: "Mahalle Burger Atölyesi", turler: ["Burger"],                yemekler: ["cheeseburger", "tavuk burger", "patates kızartması"], indirim: 35, puan: 4.3, sure: "20-30", populerlik: 88, renk: "#a16207" },
-  { ad: "Köşe Mantı",              turler: ["Ev Yemekleri"],          yemekler: ["mantı", "gözleme", "içli köfte"],            indirim: 30, puan: 4.7, sure: "30-40", populerlik: 63, renk: "#7c3aed" },
-  { ad: "Çıtır Tavuk Evi",         turler: ["Tavuk"],                 yemekler: ["çıtır tavuk", "tavuk kanat", "patates kızartması"], indirim: 30, puan: 4.2, sure: "20-30", populerlik: 79, renk: "#ca8a04" },
-  { ad: "Yeşil Kase",              turler: ["Salata", "Sağlıklı"],    yemekler: ["sezar salata", "kinoa kase", "ızgara tavuk"], indirim: 20, puan: 4.5, sure: "20-30", populerlik: 37, renk: "#15803d" },
-  { ad: "Fırın Kapısı",            turler: ["Pide", "Lahmacun"],      yemekler: ["kıymalı pide", "kaşarlı pide", "lahmacun"], indirim: 25, puan: 4.4, sure: "25-35", populerlik: 84, renk: "#9a3412" },
-  { ad: "Tatlı Durak",             turler: ["Tatlı"],                 yemekler: ["künefe", "sütlaç", "baklava"],               indirim: 25, puan: 4.8, sure: "25-35", populerlik: 58, renk: "#be185d" },
-  { ad: "Uzakdoğu Wok",            turler: ["Asya Mutfağı"],          yemekler: ["noodle", "tavuklu wok", "bahar rulosu"],     indirim: 35, puan: 4.1, sure: "35-45", populerlik: 46, renk: "#dc2626" },
-  { ad: "Ustanın Yeri",            turler: ["Döner"],                 yemekler: ["et döner", "tavuk döner", "iskender"],       indirim: 30, puan: 4.5, sure: "20-30", populerlik: 90, renk: "#92400e" },
-  { ad: "Boğaz Kahvaltı",          turler: ["Kahvaltı"],              yemekler: ["serpme kahvaltı", "menemen", "tost"],        indirim: 20, puan: 4.6, sure: "30-40", populerlik: 44, renk: "#0e7490" },
-  { ad: "Dürümcü Kardeşler",       turler: ["Dürüm", "Kebap"],        yemekler: ["tavuk dürüm", "et dürüm", "lahmacun"],       indirim: 25, puan: 4.3, sure: "20-30", populerlik: 81, renk: "#b45309" },
-  { ad: "Smash Garaj",             turler: ["Burger"],                yemekler: ["smash burger", "double burger", "soğan halkası"], indirim: 20, puan: 4.6, sure: "25-35", populerlik: 73, renk: "#374151" },
-  { ad: "Karadeniz Pidecisi",      turler: ["Pide"],                  yemekler: ["karadeniz pide", "kuymak", "hamsi"],          indirim: 25, puan: 4.4, sure: "30-40", populerlik: 52, renk: "#1d4ed8" },
-  { ad: "Antep Sofrası",           turler: ["Kebap", "Lahmacun"],     yemekler: ["ali nazik", "beyti", "lahmacun", "fıstıklı baklava"], indirim: 35, puan: 4.7, sure: "35-45", populerlik: 87, renk: "#991b1b" },
-  { ad: "Çorba Ocağı",             turler: ["Çorba"],                 yemekler: ["mercimek çorbası", "ezogelin", "işkembe"],   indirim: 15, puan: 4.3, sure: "15-25", populerlik: 35, renk: "#a16207" },
-  { ad: "La Pasta Bianca",         turler: ["Makarna", "İtalyan"],    yemekler: ["penne arrabbiata", "fettuccine alfredo", "lazanya"], indirim: 30, puan: 4.2, sure: "30-40", populerlik: 49, renk: "#4d7c0f" },
-  { ad: "Kumpir Durağı",           turler: ["Kumpir", "Waffle"],      yemekler: ["kumpir", "waffle"],                          indirim: 25, puan: 4.0, sure: "25-35", populerlik: 31, renk: "#c2410c" },
-  { ad: "Meksika Sokağı",          turler: ["Meksika Mutfağı"],       yemekler: ["taco", "burrito", "quesadilla"],             indirim: 30, puan: 4.2, sure: "30-40", populerlik: 39, renk: "#047857" },
-  { ad: "Börekçi Nine",            turler: ["Börek", "Kahvaltı"],     yemekler: ["su böreği", "kol böreği", "poğaça"],         indirim: 20, puan: 4.5, sure: "20-30", populerlik: 55, renk: "#6d28d9" },
-  { ad: "Kasap Köfte",             turler: ["Köfte"],                 yemekler: ["ızgara köfte", "köfte ekmek", "piyaz"],      indirim: 30, puan: 4.4, sure: "20-30", populerlik: 76, renk: "#7f1d1d" },
+  { ad: "Napoli Taş Fırın",        turler: ["Pizza", "İtalyan"],      yemekler: ["margherita", "karışık pizza", "sucuklu pizza"], puan: 4.5, yorum: 3200, mesafe: 1.8, minSepet: 200, sponsorlu: true, sure: "25-35", populerlik: 96, renk: "#c2410c" },
+  { ad: "Ege Mezecisi",            turler: ["Meze", "Balık"],         yemekler: ["humus", "atom", "kalamar", "balık ekmek"],   puan: 4.4, yorum: 410, mesafe: 3.2, minSepet: 300, sponsorlu: false, sure: "35-45", populerlik: 41, renk: "#0369a1" },
+  { ad: "Avlu Ocakbaşı",           turler: ["Kebap", "Izgara"],       yemekler: ["adana kebap", "urfa kebap", "lahmacun", "ayran"], puan: 4.6, yorum: 5100, mesafe: 0.9, minSepet: 250, sponsorlu: true, sure: "30-40", populerlik: 92, renk: "#b91c1c" },
+  { ad: "Mahalle Burger Atölyesi", turler: ["Burger"],                yemekler: ["cheeseburger", "tavuk burger", "patates kızartması"], puan: 4.3, yorum: 2800, mesafe: 1.4, minSepet: 200, sponsorlu: false, sure: "20-30", populerlik: 88, renk: "#a16207" },
+  { ad: "Köşe Mantı",              turler: ["Ev Yemekleri"],          yemekler: ["mantı", "gözleme", "içli köfte"],            puan: 4.7, yorum: 970, mesafe: 2.6, minSepet: 150, sponsorlu: false, sure: "30-40", populerlik: 63, renk: "#7c3aed" },
+  { ad: "Çıtır Tavuk Evi",         turler: ["Tavuk"],                 yemekler: ["çıtır tavuk", "tavuk kanat", "patates kızartması"], puan: 4.2, yorum: 1900, mesafe: 1.1, minSepet: 200, sponsorlu: false, sure: "20-30", populerlik: 79, renk: "#ca8a04" },
+  { ad: "Yeşil Kase",              turler: ["Salata", "Sağlıklı"],    yemekler: ["sezar salata", "kinoa kase", "ızgara tavuk"], puan: 4.5, yorum: 350, mesafe: 2.1, minSepet: 250, sponsorlu: false, sure: "20-30", populerlik: 37, renk: "#15803d" },
+  { ad: "Fırın Kapısı",            turler: ["Pide", "Lahmacun"],      yemekler: ["kıymalı pide", "kaşarlı pide", "lahmacun"], puan: 4.4, yorum: 2400, mesafe: 0.7, minSepet: 150, sponsorlu: false, sure: "25-35", populerlik: 84, renk: "#9a3412" },
+  { ad: "Tatlı Durak",             turler: ["Tatlı"],                 yemekler: ["künefe", "sütlaç", "baklava"],               puan: 4.8, yorum: 880, mesafe: 3.0, minSepet: 200, sponsorlu: false, sure: "25-35", populerlik: 58, renk: "#be185d" },
+  { ad: "Uzakdoğu Wok",            turler: ["Asya Mutfağı"],          yemekler: ["noodle", "tavuklu wok", "bahar rulosu"],     puan: 4.1, yorum: 620, mesafe: 2.4, minSepet: 250, sponsorlu: false, sure: "35-45", populerlik: 46, renk: "#dc2626" },
+  { ad: "Ustanın Yeri",            turler: ["Döner"],                 yemekler: ["et döner", "tavuk döner", "iskender"],       puan: 4.5, yorum: 6300, mesafe: 1.3, minSepet: 200, sponsorlu: true, sure: "20-30", populerlik: 90, renk: "#92400e" },
+  { ad: "Boğaz Kahvaltı",          turler: ["Kahvaltı"],              yemekler: ["serpme kahvaltı", "menemen", "tost"],        puan: 4.6, yorum: 540, mesafe: 3.5, minSepet: 300, sponsorlu: false, sure: "30-40", populerlik: 44, renk: "#0e7490" },
+  { ad: "Dürümcü Kardeşler",       turler: ["Dürüm", "Kebap"],        yemekler: ["tavuk dürüm", "et dürüm", "lahmacun"],       puan: 4.3, yorum: 2100, mesafe: 1.6, minSepet: 150, sponsorlu: false, sure: "20-30", populerlik: 81, renk: "#b45309" },
+  { ad: "Smash Garaj",             turler: ["Burger"],                yemekler: ["smash burger", "double burger", "soğan halkası"], puan: 4.6, yorum: 1500, mesafe: 0.8, minSepet: 250, sponsorlu: false, sure: "25-35", populerlik: 73, renk: "#374151" },
+  { ad: "Karadeniz Pidecisi",      turler: ["Pide"],                  yemekler: ["karadeniz pide", "kuymak", "hamsi"],          puan: 4.4, yorum: 760, mesafe: 2.9, minSepet: 200, sponsorlu: false, sure: "30-40", populerlik: 52, renk: "#1d4ed8" },
+  { ad: "Antep Sofrası",           turler: ["Kebap", "Lahmacun"],     yemekler: ["ali nazik", "beyti", "lahmacun", "fıstıklı baklava"], puan: 4.7, yorum: 4200, mesafe: 1.9, minSepet: 300, sponsorlu: false, sure: "35-45", populerlik: 87, renk: "#991b1b" },
+  { ad: "Çorba Ocağı",             turler: ["Çorba"],                 yemekler: ["mercimek çorbası", "ezogelin", "işkembe"],   puan: 4.3, yorum: 300, mesafe: 1.2, minSepet: 150, sponsorlu: false, sure: "15-25", populerlik: 35, renk: "#a16207" },
+  { ad: "La Pasta Bianca",         turler: ["Makarna", "İtalyan"],    yemekler: ["penne arrabbiata", "fettuccine alfredo", "lazanya"], puan: 4.2, yorum: 690, mesafe: 2.7, minSepet: 250, sponsorlu: false, sure: "30-40", populerlik: 49, renk: "#4d7c0f" },
+  { ad: "Kumpir Durağı",           turler: ["Kumpir", "Waffle"],      yemekler: ["kumpir", "waffle"],                          puan: 4.0, yorum: 280, mesafe: 3.1, minSepet: 200, sponsorlu: false, sure: "25-35", populerlik: 31, renk: "#c2410c" },
+  { ad: "Meksika Sokağı",          turler: ["Meksika Mutfağı"],       yemekler: ["taco", "burrito", "quesadilla"],             puan: 4.2, yorum: 430, mesafe: 2.2, minSepet: 250, sponsorlu: false, sure: "30-40", populerlik: 39, renk: "#047857" },
+  { ad: "Börekçi Nine",            turler: ["Börek", "Kahvaltı"],     yemekler: ["su böreği", "kol böreği", "poğaça"],         puan: 4.5, yorum: 1100, mesafe: 1.5, minSepet: 150, sponsorlu: false, sure: "20-30", populerlik: 55, renk: "#6d28d9" },
+  { ad: "Kasap Köfte",             turler: ["Köfte"],                 yemekler: ["ızgara köfte", "köfte ekmek", "piyaz"],      puan: 4.4, yorum: 2600, mesafe: 1.0, minSepet: 200, sponsorlu: false, sure: "20-30", populerlik: 76, renk: "#7f1d1d" },
 ];
 
 // ---------------------------------------------------------------
@@ -276,10 +289,11 @@ function kart(r) {
       <div class="card-body">
         <div class="card-top">
           <span class="name">${kacis(r.ad)}</span>
-          <span class="badge">%${r.indirim} flaş</span>
+          ${r.sponsorlu ? '<span class="sponsor">Sponsorlu</span>' : ""}
         </div>
-        <div class="meta">★ ${r.puan.toFixed(1)} · ${r.sure} dk · ${kacis(r.turler.join(", "))}</div>
-        <div class="tags">${kacis(r.yemekler.join(" · "))}</div>
+        <div class="meta">★ ${r.puan.toFixed(1).replace(".", ",")} (${r.yorum.toLocaleString("tr")}) · ${r.sure} dk · ${String(r.mesafe).replace(".", ",")} km · <span class="nowrap">Min ${r.minSepet} TL</span></div>
+        <div class="tags">${kacis(r.turler.join(", "))}</div>
+        <div class="tags dishes">${kacis(r.yemekler.join(" · "))}</div>
       </div>
     </article>`;
 }
