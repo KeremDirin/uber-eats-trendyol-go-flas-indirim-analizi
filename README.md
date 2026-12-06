@@ -2,7 +2,7 @@
 
 Ürün analizi + SQL/Python veri analizi + tıklanabilir prototip.
 
-**Demo (konsept prototip):** https://keremdirinitu.github.io/uber-eats-trendyol-go-flas-indirim-analizi/
+**Demo (konsept prototip):** https://keremdirin.github.io/uber-eats-trendyol-go-flas-indirim-analizi/
 **Hazırlayan:** Kerem Dirin · İTÜ Endüstri Mühendisliği
 
 > Bu çalışma bağımsız bir portföy projesidir. Trendyol ile bağlantısı yoktur ve Trendyol verisi kullanılmamıştır.
@@ -116,7 +116,7 @@ Kullanıcıların Flaş İndirim ekranında yaşadığı drop-off sorununu çöz
 - **Hata toleransı (fuzzy search):** Kullanıcı "lahmcn" yazdığında sistem bunu "lahmacun", "borger" yazdığında "burger" olarak algılayıp ilgili indirimli restoranları getirmelidir.
 - **Sonuç bulunamama durumu (empty state):** Ekrana boş beyaz bir sayfa basılmamalıdır. Üstte "Aradığınız kriterde aktif bir flaş indirim bulamadık" uyarısı, altında "Sizin İçin Seçtiğimiz Popüler Restoranlar" başlığıyla alternatif restoranlar listelenmelidir.
 
-**Prototip:** Bu kriterlerin tamamı [demo sayfasında](https://keremdirinitu.github.io/uber-eats-trendyol-go-flas-indirim-analizi/) çalışıyor (kurgusal restoranlar). Deneyin: `lahmcn`, `borger`, `sushi`.
+**Prototip:** Bu kriterlerin tamamı [demo sayfasında](https://keremdirin.github.io/uber-eats-trendyol-go-flas-indirim-analizi/) çalışıyor (kurgusal restoranlar). Deneyin: `lahmcn`, `borger`, `sushi`.
 
 **[Veri]** Proxy veride siparişlerin %45'inde pizza, %31'inde tavuk var; talep birkaç yemek türünde toplanıyor. (Siparişlerin %68'i tek bir pizzacıdan geldiği için bu dağılım kayık.)
 
